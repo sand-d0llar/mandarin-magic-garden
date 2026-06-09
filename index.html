@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mandarin Magic Garden</title>
+  <style>
+    :root {
+      --ink: #172022;
+      --muted: #5d6866;
+      --paper: #fffdf6;
+      --leaf: #1e8c6a;
+      --leaf-dark: #12624d;
+      --sun: #ffc94d;
+      --coral: #ff6f61;
+      --sky: #c7ecff;
+      --lilac: #a88af7;
+      --line: rgba(23, 32, 34, 0.14);
+      --shadow: 0 16px 40px rgba(30, 54, 52, 0.16);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 16% 14%, rgba(255, 201, 77, 0.48), transparent 22rem),
+        linear-gradient(180deg, #bfefff 0%, #eefbdc 54%, #fff5d7 100%);
+      overflow-x: hidden;
+    }
+
+    button { font: inherit; }
+
+    .app {
+      width: min(1180px, calc(100vw - 28px));
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 18px 0 28px;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 14px;
+    }
+
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 253, 246, 0.84);
+      box-shadow: 0 8px 24px rgba(31, 75, 78, 0.1);
+      backdrop-filter: blur(12px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .logo {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: conic-gradient(from 120deg, var(--sun), #ff8b5b, var(--lilac), #5fc4ff, var(--leaf), var(--sun));
+      display: grid;
+      place-items: center;
+      color: white;
+      font-size: 30px;
+      font-weight: 900;
+      text-shadow: 0 2px 5px rgba(0,0,0,0.18);
+      flex: 0 0 auto;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.55rem, 4vw, 2.45rem);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: clamp(0.92rem, 2.2vw, 1rem);
+    }
+
+    .stats {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .stat {
+      min-width: 86px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: white;
+      border: 1px solid var(--line);
+      text-align: center;
+    }
+
+    .stat b {
+      display: block;
+      font-size: 1.25rem;
+      line-height: 1;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 0.76rem;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 270px 1fr 280px;
+      gap: 14px;
+      min-height: 0;
+    }
+
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 253, 246, 0.9);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .side {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .mode-grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .mode {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: white;
+      min-height: 70px;
+      padding: 9px;
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      align-items: center;
+      gap: 9px;
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .mode[aria-pressed="true"] {
+      border-color: var(--leaf);
+      outline: 3px solid rgba(30, 140, 106, 0.18);
+    }
+
+    .mode .icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 23px;
+      background: #e9f8e8;
+    }
+
+    .mode strong {
+      display: block;
+      font-size: 0.95rem;
+    }
+
+    .mode small {
+      display: block;
+      color: var(--muted);
+      font-size: 0.76rem;
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+
+    .garden {
+      position: relative;
+      min-height: 680px;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      padding: 14px;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.78), rgba(255,255,255,0.25)),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='820' height='560' viewBox='0 0 820 560'%3E%3Crect width='820' height='560' fill='%23cff2ff'/%3E%3Ccircle cx='708' cy='84' r='54' fill='%23ffc94d'/%3E%3Cpath d='M0 377 C110 332 205 368 314 329 C447 281 552 341 669 294 C736 267 785 267 820 278 L820 560 L0 560 Z' fill='%238bd77f'/%3E%3Cpath d='M0 437 C128 397 235 428 334 390 C443 348 572 382 664 345 C731 319 783 323 820 336 L820 560 L0 560 Z' fill='%235bbf7a'/%3E%3Cpath d='M93 340 q22 -82 49 0' stroke='%23257752' stroke-width='14' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='89' cy='278' r='42' fill='%231e8c6a'/%3E%3Ccircle cx='141' cy='262' r='51' fill='%2326a078'/%3E%3Ccircle cx='172' cy='305' r='39' fill='%231b765d'/%3E%3Cpath d='M604 333 q18 -68 42 0' stroke='%23257752' stroke-width='12' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='603' cy='281' r='38' fill='%231e8c6a'/%3E%3Ccircle cx='650' cy='270' r='44' fill='%2326a078'/%3E%3Ccircle cx='680' cy='307' r='34' fill='%231b765d'/%3E%3Cellipse cx='417' cy='493' rx='254' ry='42' fill='%23fff2bb' opacity='.76'/%3E%3C/svg%3E");
+      background-size: cover;
+      background-position: center;
+    }
+
+    .mission {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.9);
+      border: 1px solid var(--line);
+    }
+
+    .mission h2 {
+      margin: 0;
+      font-size: clamp(1.15rem, 3vw, 1.65rem);
+      letter-spacing: 0;
+    }
+
+    .mission p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      line-height: 1.32;
+    }
+
+    .sound {
+      border: 0;
+      border-radius: 50%;
+      width: 62px;
+      height: 62px;
+      background: var(--coral);
+      color: white;
+      font-size: 27px;
+      box-shadow: 0 8px 0 #cf5148;
+      cursor: pointer;
+    }
+
+    .play-space {
+      display: grid;
+      align-content: center;
+      gap: 14px;
+      padding: 16px 0 2px;
+    }
+
+    .prompt-card {
+      width: min(560px, 100%);
+      margin: 0 auto;
+      padding: 16px;
+      text-align: center;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.92);
+      border: 1px solid var(--line);
+    }
+
+    .prompt-icon {
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .hanzi {
+      font-size: clamp(3.2rem, 12vw, 6.7rem);
+      line-height: 1.05;
+      font-family: "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      color: var(--leaf-dark);
+    }
+
+    .pinyin {
+      margin-top: 8px;
+      font-size: clamp(1.25rem, 3.4vw, 2rem);
+      font-weight: 800;
+      color: #d44c42;
+    }
+
+    .meaning {
+      color: var(--muted);
+      font-size: 1.04rem;
+      margin-top: 4px;
+    }
+
+    .sentence-frame {
+      min-height: 64px;
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 8px;
+      background: #eef8ff;
+      border: 1px dashed rgba(23, 32, 34, 0.22);
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sentence-frame[hidden] {
+      display: none;
+    }
+
+    .slot {
+      min-width: 72px;
+      min-height: 42px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: white;
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+
+    .slot.empty {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .choice {
+      min-height: 150px;
+      border: 2px solid rgba(23, 32, 34, 0.12);
+      border-radius: 8px;
+      background: rgba(255,255,255,0.95);
+      box-shadow: 0 9px 0 rgba(23, 32, 34, 0.1);
+      padding: 10px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      gap: 6px;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+      color: var(--ink);
+    }
+
+    .choice:hover,
+    .choice:focus-visible {
+      transform: translateY(-3px);
+      border-color: var(--leaf);
+      outline: none;
+    }
+
+    .choice .emoji {
+      font-size: clamp(2.4rem, 6vw, 4.2rem);
+      line-height: 1;
+    }
+
+    .choice strong {
+      font-size: clamp(1rem, 2.3vw, 1.17rem);
+      line-height: 1.12;
+      text-align: center;
+    }
+
+    .choice small {
+      color: var(--muted);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .feedback {
+      min-height: 58px;
+      padding: 12px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.9);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-weight: 800;
+      font-size: clamp(1rem, 2.8vw, 1.2rem);
+    }
+
+    .feedback.good { color: var(--leaf-dark); }
+    .feedback.try { color: #b8463d; }
+
+    .inventory {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin-top: 4px;
+    }
+
+    .seed {
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: #e4efe8;
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      filter: grayscale(1);
+      opacity: 0.65;
+    }
+
+    .seed.earned {
+      background: #fff0a8;
+      filter: none;
+      opacity: 1;
+    }
+
+    .progress-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .word-row {
+      display: grid;
+      grid-template-columns: 42px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 8px;
+      border-radius: 8px;
+      background: white;
+      border: 1px solid var(--line);
+    }
+
+    .word-row .mini {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #eef8ff;
+      font-size: 1.35rem;
+    }
+
+    .word-row b {
+      display: block;
+      font-size: 0.9rem;
+    }
+
+    .word-row small {
+      display: block;
+      color: var(--muted);
+      margin-top: 1px;
+      font-size: 0.72rem;
+      line-height: 1.18;
+    }
+
+    .badge {
+      min-width: 34px;
+      text-align: center;
+      border-radius: 999px;
+      padding: 4px 8px;
+      background: #eaf7ee;
+      color: var(--leaf-dark);
+      font-weight: 800;
+    }
+
+    .parent-note {
+      margin-top: auto;
+      padding: 10px;
+      border-radius: 8px;
+      background: #fff8dc;
+      border: 1px solid rgba(224, 165, 42, 0.35);
+      color: #6b541c;
+      font-size: 0.86rem;
+      line-height: 1.35;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .tool {
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: white;
+      cursor: pointer;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    @media (max-width: 980px) {
+      main { grid-template-columns: 1fr; }
+      .garden {
+        min-height: 620px;
+        order: -1;
+      }
+      .side {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+      }
+      .parent-note { margin-top: 0; }
+    }
+
+    @media (max-width: 650px) {
+      .app {
+        width: min(100vw - 18px, 1180px);
+        padding-top: 9px;
+      }
+      header { grid-template-columns: 1fr; }
+      .stats { justify-content: stretch; }
+      .stat { flex: 1 1 82px; }
+      .logo {
+        width: 48px;
+        height: 48px;
+        font-size: 25px;
+      }
+      .garden {
+        min-height: 610px;
+        padding: 10px;
+      }
+      .mission { grid-template-columns: 1fr 58px; }
+      .sound {
+        width: 56px;
+        height: 56px;
+      }
+      .choices { grid-template-columns: 1fr; }
+      .choice {
+        min-height: 104px;
+        grid-template-columns: 78px 1fr;
+        text-align: left;
+      }
+      .choice strong,
+      .choice small { text-align: left; }
+      .side { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true">&#30000;</div>
+        <div>
+          <h1>Mandarin Magic Garden</h1>
+          <p class="subtitle">Tiny daily Mandarin play for children growing up outside Mandarin-speaking homes.</p>
+        </div>
+      </div>
+      <div class="stats" aria-label="Learning progress">
+        <div class="stat"><b id="stars">0</b><span>stars</span></div>
+        <div class="stat"><b id="streak">0</b><span>streak</span></div>
+        <div class="stat"><b id="garden">0</b><span>blooms</span></div>
+      </div>
+    </header>
+
+    <main>
+      <aside class="panel side" aria-label="Games">
+        <section>
+          <h2 class="panel-title">Play Mode</h2>
+          <div class="mode-grid" id="modes"></div>
+        </section>
+        <section>
+          <h2 class="panel-title">Prize Seeds</h2>
+          <div class="inventory" id="inventory"></div>
+        </section>
+        <div class="parent-note">Tap play for Mandarin plus a playful sound clue. Short sessions work best: two happy minutes, often.</div>
+      </aside>
+
+      <section class="panel garden" aria-label="Mandarin game">
+        <div class="mission">
+          <div>
+            <h2 id="missionTitle">Find the picture</h2>
+            <p id="missionText">Listen, say it with me, then tap the matching picture.</p>
+          </div>
+          <button class="sound" id="speak" type="button" aria-label="Play Mandarin and sound clue">&#9654;</button>
+        </div>
+
+        <div class="play-space">
+          <article class="prompt-card" aria-live="polite">
+            <div class="prompt-icon" id="promptIcon" aria-hidden="true"></div>
+            <div class="hanzi" id="hanzi">Ready?</div>
+            <div class="pinyin" id="pinyin">Tap play</div>
+            <div class="meaning" id="meaning">Mandarin plus a sound clue</div>
+            <div class="sentence-frame" id="sentenceFrame" hidden></div>
+          </article>
+          <div class="choices" id="choices"></div>
+          <div class="feedback" id="feedback">Tap play to hear Mandarin and a clue sound.</div>
+        </div>
+      </section>
+
+      <aside class="panel side" aria-label="Practice words">
+        <section>
+          <h2 class="panel-title">Growing Skills</h2>
+          <div class="progress-list" id="wordList"></div>
+        </section>
+        <section>
+          <h2 class="panel-title">Caregiver Tools</h2>
+          <div class="toolbar">
+            <button class="tool" id="repeat" type="button">Again</button>
+            <button class="tool" id="reset" type="button">Reset</button>
+          </div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    const icon = {
+      cat: "\u{1F431}",
+      dog: "\u{1F436}",
+      fish: "\u{1F41F}",
+      bird: "\u{1F426}",
+      apple: "\u{1F34E}",
+      water: "\u{1F4A7}",
+      car: "\u{1F697}",
+      ball: "\u26BD",
+      flower: "\u{1F338}",
+      morning: "\u{1F305}",
+      noon: "\u2600",
+      afternoon: "\u{1F324}",
+      night: "\u{1F319}",
+      lunch: "\u{1F371}",
+      clock: "\u{1F550}",
+      eat: "\u{1F35C}",
+      drink: "\u{1F964}",
+      sleep: "\u{1F6CC}",
+      run: "\u{1F3C3}",
+      question: "?",
+      sentence: "\u{1F9E9}",
+      sound: "\u{1F50A}"
+    };
+
+    const lessons = [
+      { id: "cat", kind: "noun", hanzi: "\u732B", pinyin: "m\u0101o", english: "cat", emoji: icon.cat, phrase: "\u5C0F\u732B\u53EB", phrasePinyin: "xi\u01CEo m\u0101o ji\u00E0o", effect: "cat" },
+      { id: "dog", kind: "noun", hanzi: "\u72D7", pinyin: "g\u01D2u", english: "dog", emoji: icon.dog, phrase: "\u5C0F\u72D7\u8DD1", phrasePinyin: "xi\u01CEo g\u01D2u p\u01CEo", effect: "dog" },
+      { id: "apple", kind: "noun", hanzi: "\u82F9\u679C", pinyin: "p\u00EDng gu\u01D2", english: "apple", emoji: icon.apple, phrase: "\u5403\u82F9\u679C", phrasePinyin: "ch\u012B p\u00EDng gu\u01D2", effect: "crunch" },
+      { id: "water", kind: "noun", hanzi: "\u6C34", pinyin: "shu\u01D0", english: "water", emoji: icon.water, phrase: "\u559D\u6C34", phrasePinyin: "h\u0113 shu\u01D0", effect: "water" },
+      { id: "car", kind: "noun", hanzi: "\u8F66", pinyin: "ch\u0113", english: "car", emoji: icon.car, phrase: "\u5C0F\u8F66\u6765\u4E86", phrasePinyin: "xi\u01CEo ch\u0113 l\u00E1i le", effect: "car" },
+      { id: "ball", kind: "noun", hanzi: "\u7403", pinyin: "qi\u00FA", english: "ball", emoji: icon.ball, phrase: "\u73A9\u7403", phrasePinyin: "w\u00E1n qi\u00FA", effect: "bounce" },
+      { id: "eat", kind: "verb", hanzi: "\u5403", pinyin: "ch\u012B", english: "eat", emoji: icon.eat, phrase: "\u6211\u5403\u82F9\u679C", phrasePinyin: "w\u01D2 ch\u012B p\u00EDng gu\u01D2", effect: "crunch" },
+      { id: "drink", kind: "verb", hanzi: "\u559D", pinyin: "h\u0113", english: "drink", emoji: icon.drink, phrase: "\u6211\u559D\u6C34", phrasePinyin: "w\u01D2 h\u0113 shu\u01D0", effect: "water" },
+      { id: "sleep", kind: "verb", hanzi: "\u7761\u89C9", pinyin: "shu\u00EC ji\u00E0o", english: "sleep", emoji: icon.sleep, phrase: "\u6211\u8981\u7761\u89C9", phrasePinyin: "w\u01D2 y\u00E0o shu\u00EC ji\u00E0o", effect: "sleep" },
+      { id: "run", kind: "verb", hanzi: "\u8DD1", pinyin: "p\u01CEo", english: "run", emoji: icon.run, phrase: "\u6211\u8DD1\u8DD1", phrasePinyin: "w\u01D2 p\u01CEo p\u01CEo", effect: "run" },
+      { id: "morning", kind: "time", hanzi: "\u65E9\u4E0A", pinyin: "z\u01CEo shang", english: "morning", emoji: icon.morning, phrase: "\u65E9\u4E0A\u597D", phrasePinyin: "z\u01CEo shang h\u01CEo", effect: "morning" },
+      { id: "noon", kind: "time", hanzi: "\u4E2D\u5348", pinyin: "zh\u014Dng w\u01D4", english: "noon", emoji: icon.noon, phrase: "\u4E2D\u5348\u597D", phrasePinyin: "zh\u014Dng w\u01D4 h\u01CEo", effect: "noon" },
+      { id: "afternoon", kind: "time", hanzi: "\u4E0B\u5348", pinyin: "xi\u00E0 w\u01D4", english: "afternoon", emoji: icon.afternoon, phrase: "\u4E0B\u5348\u597D", phrasePinyin: "xi\u00E0 w\u01D4 h\u01CEo", effect: "afternoon" },
+      { id: "lunchtime", kind: "time", hanzi: "\u5348\u996D\u65F6\u95F4", pinyin: "w\u01D4 f\u00E0n sh\u00ED ji\u0101n", english: "lunchtime", emoji: icon.lunch, phrase: "\u5403\u5348\u996D", phrasePinyin: "ch\u012B w\u01D4 f\u00E0n", effect: "lunch" },
+      { id: "onepm", kind: "time", hanzi: "\u4E0B\u5348\u4E00\u70B9", pinyin: "xi\u00E0 w\u01D4 y\u012B di\u01CEn", english: "1pm", emoji: icon.clock, phrase: "\u4E0B\u5348\u4E00\u70B9", phrasePinyin: "xi\u00E0 w\u01D4 y\u012B di\u01CEn", effect: "clock" },
+      { id: "twopm", kind: "time", hanzi: "\u4E0B\u5348\u4E24\u70B9", pinyin: "xi\u00E0 w\u01D4 li\u01CEng di\u01CEn", english: "2pm", emoji: icon.clock, phrase: "\u4E0B\u5348\u4E24\u70B9", phrasePinyin: "xi\u00E0 w\u01D4 li\u01CEng di\u01CEn", effect: "clock" },
+      { id: "sixpm", kind: "time", hanzi: "\u665A\u4E0A\u516D\u70B9", pinyin: "w\u01CEn shang li\u00F9 di\u01CEn", english: "6pm", emoji: icon.clock, phrase: "\u665A\u4E0A\u516D\u70B9", phrasePinyin: "w\u01CEn shang li\u00F9 di\u01CEn", effect: "clock" },
+      { id: "night", kind: "time", hanzi: "\u665A\u4E0A", pinyin: "w\u01CEn shang", english: "evening", emoji: icon.night, phrase: "\u665A\u4E0A\u597D", phrasePinyin: "w\u01CEn shang h\u01CEo", effect: "night" }
+    ];
+
+    const questions = [
+      { id: "what", hanzi: "\u8FD9\u662F\u4EC0\u4E48\uFF1F", pinyin: "zh\u00E8 sh\u00EC sh\u00E9n me?", english: "What is this?", emoji: icon.question, answer: "What is this?", effect: "question" },
+      { id: "who", hanzi: "\u4F60\u662F\u8C01\uFF1F", pinyin: "n\u01D0 sh\u00EC sh\u00E9i?", english: "Who are you?", emoji: icon.question, answer: "Who are you?", effect: "question" },
+      { id: "where", hanzi: "\u732B\u5728\u54EA\u91CC\uFF1F", pinyin: "m\u0101o z\u00E0i n\u01CE l\u01D0?", english: "Where is the cat?", emoji: icon.cat, answer: "Where is the cat?", effect: "cat" },
+      { id: "want", hanzi: "\u4F60\u8981\u6C34\u5417\uFF1F", pinyin: "n\u01D0 y\u00E0o shu\u01D0 ma?", english: "Do you want water?", emoji: icon.water, answer: "Do you want water?", effect: "water" }
+    ];
+
+    const sentences = [
+      {
+        id: "i_eat_apple",
+        hanzi: "\u6211\u5403\u82F9\u679C",
+        pinyin: "w\u01D2 ch\u012B p\u00EDng gu\u01D2",
+        english: "I eat apple",
+        emoji: icon.apple,
+        slots: ["\u6211", "\u5403", "\u82F9\u679C"],
+        labels: ["I", "eat", "apple"],
+        effect: "crunch"
+      },
+      {
+        id: "i_drink_water",
+        hanzi: "\u6211\u559D\u6C34",
+        pinyin: "w\u01D2 h\u0113 shu\u01D0",
+        english: "I drink water",
+        emoji: icon.water,
+        slots: ["\u6211", "\u559D", "\u6C34"],
+        labels: ["I", "drink", "water"],
+        effect: "water"
+      },
+      {
+        id: "cat_runs",
+        hanzi: "\u732B\u8DD1\u4E86",
+        pinyin: "m\u0101o p\u01CEo le",
+        english: "The cat ran",
+        emoji: icon.cat,
+        slots: ["\u732B", "\u8DD1", "\u4E86"],
+        labels: ["cat", "run", "done"],
+        effect: "cat"
+      }
+    ];
+
+    const modes = [
+      { id: "picture", icon: "\u{1F9E9}", title: "Picture Hunt", subtitle: "Nouns with sound clues." },
+      { id: "actions", icon: "\u{1F3C3}", title: "Action Garden", subtitle: "Learn doing words." },
+      { id: "time", icon: "\u{1F305}", title: "Day Rhythm", subtitle: "Times of the day." },
+      { id: "questions", icon: "?", title: "Question Pond", subtitle: "Ask useful questions." },
+      { id: "sentences", icon: "\u{1F4AC}", title: "Sentence Train", subtitle: "Build word order." },
+      { id: "listen", icon: "\u{1F442}", title: "Listening Sprouts", subtitle: "Hide the English hint." }
+    ];
+
+    const mandarinAudioBase = "mandarin-audio/";
+    const audioByText = {
+      "\u6211": "wo",
+      "\u732B": "cat",
+      "\u72D7": "dog",
+      "\u82F9\u679C": "apple",
+      "\u6C34": "water",
+      "\u5403": "eat",
+      "\u559D": "drink",
+      "\u8DD1": "run",
+      "\u4E86": "le"
+    };
+
+    const state = {
+      mode: "picture",
+      index: 0,
+      stars: 0,
+      streak: 0,
+      sentenceStep: 0,
+      sentenceBuild: [],
+      earned: new Set(),
+      attempts: {}
+    };
+
+    const els = {
+      stars: document.querySelector("#stars"),
+      streak: document.querySelector("#streak"),
+      garden: document.querySelector("#garden"),
+      promptIcon: document.querySelector("#promptIcon"),
+      hanzi: document.querySelector("#hanzi"),
+      pinyin: document.querySelector("#pinyin"),
+      meaning: document.querySelector("#meaning"),
+      sentenceFrame: document.querySelector("#sentenceFrame"),
+      choices: document.querySelector("#choices"),
+      feedback: document.querySelector("#feedback"),
+      modes: document.querySelector("#modes"),
+      inventory: document.querySelector("#inventory"),
+      wordList: document.querySelector("#wordList"),
+      missionTitle: document.querySelector("#missionTitle"),
+      missionText: document.querySelector("#missionText")
+    };
+
+    let audioContext = null;
+    let currentMandarinAudio = null;
+    let clueTimerId = null;
+    const audioCache = new Map();
+
+    function lessonKey(lesson) {
+      return `${state.mode}:${lesson.id}`;
+    }
+
+    function ensureAttempt(lesson) {
+      const key = lessonKey(lesson);
+      if (!(key in state.attempts)) state.attempts[key] = 0;
+      return key;
+    }
+
+    function getLessonsForMode() {
+      if (state.mode === "actions") return lessons.filter((lesson) => lesson.kind === "verb");
+      if (state.mode === "time") return lessons.filter((lesson) => lesson.kind === "time");
+      if (state.mode === "questions") return questions;
+      if (state.mode === "sentences") return sentences;
+      if (state.mode === "listen") return lessons;
+      return lessons.filter((lesson) => lesson.kind === "noun");
+    }
+
+    function currentLesson() {
+      const set = getLessonsForMode();
+      return set[state.index % set.length];
+    }
+
+    function shuffle(items) {
+      return [...items].sort(() => Math.random() - 0.5);
+    }
+
+    function ensureAudio() {
+      const AudioCtor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtor) return null;
+      if (!audioContext) audioContext = new AudioCtor();
+      if (audioContext.state === "suspended") audioContext.resume();
+      return audioContext;
+    }
+
+    function beep(freq, start, duration, type = "sine", gainValue = 0.08) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + start);
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime + start);
+      gain.gain.exponentialRampToValueAtTime(gainValue, ctx.currentTime + start + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + start + duration);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(ctx.currentTime + start);
+      osc.stop(ctx.currentTime + start + duration + 0.02);
+    }
+
+    function noise(start, duration, gainValue = 0.08) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const size = Math.max(1, Math.floor(ctx.sampleRate * duration));
+      const buffer = ctx.createBuffer(1, size, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < size; i++) data[i] = Math.random() * 2 - 1;
+      const source = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.value = 1600;
+      gain.gain.setValueAtTime(gainValue, ctx.currentTime + start);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + start + duration);
+      source.buffer = buffer;
+      source.connect(filter).connect(gain).connect(ctx.destination);
+      source.start(ctx.currentTime + start);
+      source.stop(ctx.currentTime + start + duration);
+    }
+
+    function playEffect(effect) {
+      ensureAudio();
+      if (effect === "cat") {
+        beep(620, 0, 0.16, "sine", 0.08);
+        beep(820, 0.13, 0.22, "sine", 0.075);
+      } else if (effect === "dog") {
+        beep(170, 0, 0.1, "square", 0.08);
+        beep(130, 0.16, 0.12, "square", 0.08);
+      } else if (effect === "crunch") {
+        noise(0, 0.08, 0.12);
+        noise(0.12, 0.08, 0.1);
+        noise(0.25, 0.06, 0.08);
+      } else if (effect === "water") {
+        beep(920, 0, 0.08, "sine", 0.05);
+        beep(620, 0.13, 0.1, "sine", 0.05);
+        beep(760, 0.28, 0.08, "sine", 0.05);
+      } else if (effect === "car") {
+        beep(260, 0, 0.24, "sawtooth", 0.07);
+        beep(330, 0.08, 0.2, "sawtooth", 0.06);
+      } else if (effect === "bounce") {
+        beep(180, 0, 0.08, "triangle", 0.07);
+        beep(260, 0.15, 0.07, "triangle", 0.055);
+        beep(340, 0.27, 0.06, "triangle", 0.045);
+      } else if (effect === "sleep") {
+        beep(392, 0, 0.24, "sine", 0.04);
+        beep(330, 0.24, 0.24, "sine", 0.035);
+        beep(262, 0.48, 0.34, "sine", 0.035);
+      } else if (effect === "run") {
+        noise(0, 0.04, 0.07);
+        noise(0.14, 0.04, 0.07);
+        noise(0.28, 0.04, 0.07);
+        noise(0.42, 0.04, 0.07);
+      } else if (effect === "morning") {
+        beep(700, 0, 0.11, "sine", 0.04);
+        beep(950, 0.12, 0.11, "sine", 0.045);
+        beep(1180, 0.24, 0.13, "sine", 0.04);
+      } else if (effect === "noon") {
+        beep(784, 0, 0.12, "sine", 0.05);
+        beep(1046, 0.13, 0.14, "sine", 0.05);
+        beep(1318, 0.29, 0.16, "sine", 0.045);
+      } else if (effect === "afternoon") {
+        beep(660, 0, 0.12, "triangle", 0.045);
+        beep(590, 0.16, 0.14, "triangle", 0.04);
+        beep(520, 0.34, 0.18, "triangle", 0.04);
+      } else if (effect === "lunch") {
+        noise(0, 0.07, 0.1);
+        beep(420, 0.11, 0.08, "triangle", 0.04);
+        noise(0.23, 0.07, 0.08);
+      } else if (effect === "clock") {
+        beep(880, 0, 0.07, "sine", 0.045);
+        beep(880, 0.18, 0.07, "sine", 0.045);
+      } else if (effect === "night") {
+        beep(420, 0, 0.25, "triangle", 0.035);
+        beep(350, 0.28, 0.35, "triangle", 0.03);
+      } else if (effect === "question") {
+        beep(540, 0, 0.12, "sine", 0.05);
+        beep(760, 0.13, 0.18, "sine", 0.05);
+      } else {
+        beep(523, 0, 0.12);
+        beep(659, 0.12, 0.12);
+        beep(784, 0.24, 0.18);
+      }
+    }
+
+    function clipPath(name) {
+      return `${mandarinAudioBase}${name}.mp3`;
+    }
+
+    function getAudioClip(name) {
+      if (!audioCache.has(name)) {
+        const clip = new Audio(clipPath(name));
+        clip.preload = "auto";
+        audioCache.set(name, clip);
+      }
+      return audioCache.get(name);
+    }
+
+    function preloadMandarinAudio() {
+      const clipNames = [
+        ...lessons.map((lesson) => lesson.id),
+        ...questions.map((lesson) => lesson.id),
+        ...sentences.map((lesson) => lesson.id),
+        ...Object.values(audioByText)
+      ];
+      [...new Set(clipNames)].forEach((name) => getAudioClip(name).load());
+    }
+
+    function chooseMandarinVoice() {
+      if (!("speechSynthesis" in window)) return null;
+      const voices = window.speechSynthesis.getVoices();
+      return voices.find((voice) => /^zh/i.test(voice.lang))
+        || voices.find((voice) => /Chinese|Mandarin|Putonghua/i.test(voice.name))
+        || null;
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) return false;
+      const voice = chooseMandarinVoice();
+      if (!voice) return false;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.voice = voice;
+      utterance.lang = voice.lang;
+      utterance.rate = 0.72;
+      utterance.pitch = 1.12;
+      window.speechSynthesis.speak(utterance);
+      return true;
+    }
+
+    function playMandarinClip(name, fallbackText, effect) {
+      ensureAudio();
+      if (clueTimerId) {
+        window.clearTimeout(clueTimerId);
+        clueTimerId = null;
+      }
+      if (currentMandarinAudio) {
+        currentMandarinAudio.pause();
+        currentMandarinAudio.currentTime = 0;
+      }
+
+      const clip = getAudioClip(name);
+      let cluePlayed = false;
+      const playClue = () => {
+        if (effect && !cluePlayed) {
+          cluePlayed = true;
+          playEffect(effect);
+        }
+      };
+
+      currentMandarinAudio = clip;
+      clip.currentTime = 0;
+      const scheduleClueBackup = () => {
+        if (clueTimerId) window.clearTimeout(clueTimerId);
+        const duration = Number.isFinite(clip.duration) && clip.duration > 0 ? clip.duration : 1.4;
+        clueTimerId = window.setTimeout(playClue, Math.ceil(duration * 1000) + 160);
+      };
+      clip.onloadedmetadata = scheduleClueBackup;
+      clip.onended = () => {
+        if (clueTimerId) {
+          window.clearTimeout(clueTimerId);
+          clueTimerId = null;
+        }
+        playClue();
+      };
+      clip.onerror = () => {
+        if (clueTimerId) {
+          window.clearTimeout(clueTimerId);
+          clueTimerId = null;
+        }
+        if (speakText(fallbackText)) {
+          window.setTimeout(playClue, 900);
+        } else {
+          playClue();
+          els.feedback.className = "feedback try";
+          els.feedback.textContent = "I found the clue sound, but not the Mandarin audio file.";
+        }
+      };
+
+      const started = clip.play();
+      scheduleClueBackup();
+      if (started && typeof started.catch === "function") {
+        started.catch(() => {
+          if (clueTimerId) {
+            window.clearTimeout(clueTimerId);
+            clueTimerId = null;
+          }
+          if (speakText(fallbackText)) {
+            window.setTimeout(playClue, 900);
+          } else {
+            playClue();
+            els.feedback.className = "feedback try";
+            els.feedback.textContent = "Tap again to start the Mandarin audio.";
+          }
+        });
+      }
+    }
+
+    function playMandarinForText(text, effect) {
+      const clipName = audioByText[text];
+      if (clipName) {
+        playMandarinClip(clipName, text, effect);
+      } else if (speakText(text)) {
+        window.setTimeout(() => playEffect(effect), 800);
+      } else {
+        playEffect(effect);
+      }
+    }
+
+    function playLessonAudio(lesson = currentLesson()) {
+      playMandarinClip(lesson.id, lesson.hanzi, lesson.effect);
+      els.feedback.className = "feedback";
+      els.feedback.textContent = "Mandarin first, then a sound clue. Try saying it too.";
+    }
+
+    function advance() {
+      const set = getLessonsForMode();
+      state.index = (state.index + 1) % set.length;
+      state.sentenceStep = 0;
+      state.sentenceBuild = [];
+      render();
+    }
+
+    function renderModes() {
+      els.modes.innerHTML = "";
+      modes.forEach((mode) => {
+        const button = document.createElement("button");
+        button.className = "mode";
+        button.type = "button";
+        button.setAttribute("aria-pressed", String(mode.id === state.mode));
+        button.innerHTML = `<span class="icon" aria-hidden="true">${mode.icon}</span><span><strong>${mode.title}</strong><small>${mode.subtitle}</small></span>`;
+        button.addEventListener("click", () => {
+          state.mode = mode.id;
+          state.index = 0;
+          state.sentenceStep = 0;
+          state.sentenceBuild = [];
+          els.feedback.className = "feedback";
+          els.feedback.textContent = "New game ready. Tap play to hear it.";
+          render();
+        });
+        els.modes.appendChild(button);
+      });
+    }
+
+    function renderPrompt() {
+      const lesson = currentLesson();
+      els.promptIcon.textContent = lesson.emoji || icon.sound;
+      els.hanzi.textContent = lesson.hanzi;
+      els.pinyin.textContent = lesson.pinyin;
+      els.meaning.textContent = state.mode === "listen" ? "Listen first" : lesson.english;
+      els.sentenceFrame.hidden = state.mode !== "sentences";
+
+      if (state.mode === "sentences") {
+        els.missionTitle.textContent = "Build the sentence";
+        els.missionText.textContent = "Tap the Mandarin words in the right order.";
+        renderSentenceFrame();
+      } else if (state.mode === "questions") {
+        els.missionTitle.textContent = "Question Pond";
+        els.missionText.textContent = "Hear the question, then choose what it asks.";
+      } else if (state.mode === "time") {
+        els.missionTitle.textContent = "Day Rhythm";
+        els.missionText.textContent = "Learn words for parts of the day and greetings.";
+      } else if (state.mode === "actions") {
+        els.missionTitle.textContent = "Action Garden";
+        els.missionText.textContent = "Listen for doing words like eat, drink, sleep, and run.";
+      } else if (state.mode === "listen") {
+        els.missionTitle.textContent = "Listening Sprouts";
+        els.missionText.textContent = "No English hint first. Use the sound and Mandarin.";
+      } else {
+        els.missionTitle.textContent = "Find the picture";
+        els.missionText.textContent = "Listen, say it with me, then tap the matching picture.";
+      }
+
+      if (state.mode !== "sentences") {
+        els.sentenceFrame.innerHTML = "";
+      }
+    }
+
+    function renderSentenceFrame() {
+      const lesson = currentLesson();
+      els.sentenceFrame.innerHTML = "";
+      lesson.slots.forEach((slot, index) => {
+        const piece = document.createElement("span");
+        piece.className = `slot ${state.sentenceBuild[index] ? "" : "empty"}`;
+        piece.textContent = state.sentenceBuild[index] || lesson.labels[index];
+        els.sentenceFrame.appendChild(piece);
+      });
+    }
+
+    function renderChoices() {
+      const lesson = currentLesson();
+      els.choices.innerHTML = "";
+
+      if (state.mode === "sentences") {
+        const distractors = ["\u72D7", "\u770B", "\u8981", "\u597D"];
+        const choices = shuffle([...lesson.slots, ...distractors].slice(0, 6));
+        choices.forEach((word) => {
+          const button = document.createElement("button");
+          button.className = "choice";
+          button.type = "button";
+          button.innerHTML = `<span class="emoji" aria-hidden="true">${icon.sentence}</span><strong>${word}</strong><small>sentence piece</small>`;
+          button.addEventListener("click", () => chooseSentencePiece(word));
+          els.choices.appendChild(button);
+        });
+        return;
+      }
+
+      const set = getLessonsForMode();
+      const choices = shuffle([lesson, ...shuffle(set.filter((item) => item !== lesson)).slice(0, 2)]);
+      choices.forEach((item) => {
+        const button = document.createElement("button");
+        button.className = "choice";
+        button.type = "button";
+        const label = state.mode === "listen" ? item.hanzi : item.english;
+        const sub = state.mode === "questions" ? item.pinyin : item.hanzi;
+        button.innerHTML = `<span class="emoji" aria-hidden="true">${item.emoji || icon.sound}</span><strong>${label}</strong><small>${sub}</small>`;
+        button.setAttribute("aria-label", `${item.english}, ${item.hanzi}`);
+        button.addEventListener("click", () => choose(item));
+        els.choices.appendChild(button);
+      });
+    }
+
+    function renderInventory() {
+      const pool = [...lessons, ...questions, ...sentences];
+      els.inventory.innerHTML = "";
+      pool.forEach((lesson) => {
+        const item = document.createElement("div");
+        item.className = `seed ${state.earned.has(lesson.id) ? "earned" : ""}`;
+        item.textContent = state.earned.has(lesson.id) ? (lesson.emoji || icon.sentence) : ".";
+        item.title = lesson.english;
+        els.inventory.appendChild(item);
+      });
+    }
+
+    function renderWordList() {
+      const active = getLessonsForMode();
+      els.wordList.innerHTML = "";
+      active.forEach((lesson) => {
+        const key = ensureAttempt(lesson);
+        const row = document.createElement("div");
+        row.className = "word-row";
+        row.innerHTML = `<span class="mini" aria-hidden="true">${lesson.emoji || icon.sentence}</span><span><b>${lesson.hanzi} - ${lesson.pinyin}</b><small>${lesson.english}</small></span><span class="badge">${state.attempts[key]}</span>`;
+        els.wordList.appendChild(row);
+      });
+    }
+
+    function renderStats() {
+      els.stars.textContent = state.stars;
+      els.streak.textContent = state.streak;
+      els.garden.textContent = state.earned.size;
+    }
+
+    function render() {
+      renderModes();
+      renderPrompt();
+      renderChoices();
+      renderInventory();
+      renderWordList();
+      renderStats();
+    }
+
+    function choose(choice) {
+      const answer = currentLesson();
+      const key = ensureAttempt(answer);
+      state.attempts[key] += 1;
+      if (choice === answer) {
+        state.stars += 1;
+        state.streak += 1;
+        state.earned.add(answer.id);
+        els.feedback.className = "feedback good";
+        els.feedback.textContent = `Yes! ${answer.hanzi} - ${answer.pinyin}.`;
+        playMandarinClip(answer.id, answer.hanzi, answer.effect);
+        setTimeout(advance, state.mode === "picture" ? 1850 : 1250);
+      } else {
+        state.streak = 0;
+        els.feedback.className = "feedback try";
+        els.feedback.textContent = `That was ${choice.pinyin}. Try listening for ${answer.pinyin} again.`;
+        playMandarinClip(choice.id, choice.hanzi, choice.effect);
+      }
+      renderStats();
+      renderWordList();
+      renderInventory();
+    }
+
+    function chooseSentencePiece(piece) {
+      const answer = currentLesson();
+      const key = ensureAttempt(answer);
+      state.attempts[key] += 1;
+      const expected = answer.slots[state.sentenceStep];
+
+      if (piece === expected) {
+        state.sentenceBuild.push(piece);
+        state.sentenceStep += 1;
+        if (state.sentenceStep === answer.slots.length) {
+          state.stars += 1;
+          state.streak += 1;
+          state.earned.add(answer.id);
+          els.feedback.className = "feedback good";
+          els.feedback.textContent = `Sentence built: ${answer.hanzi}`;
+          playMandarinClip(answer.id, answer.hanzi, answer.effect);
+          setTimeout(advance, 1900);
+        } else {
+          playMandarinForText(piece, "question");
+          els.feedback.className = "feedback good";
+          els.feedback.textContent = "Yes. Add the next word.";
+        }
+      } else {
+        state.streak = 0;
+        els.feedback.className = "feedback try";
+        els.feedback.textContent = "Try the next word in the sentence.";
+        playEffect("bounce");
+      }
+      renderSentenceFrame();
+      renderStats();
+      renderWordList();
+      renderInventory();
+    }
+
+    document.querySelector("#speak").addEventListener("click", () => playLessonAudio());
+    document.querySelector("#repeat").addEventListener("click", () => playLessonAudio());
+    document.querySelector("#reset").addEventListener("click", () => {
+      state.mode = "picture";
+      state.index = 0;
+      state.stars = 0;
+      state.streak = 0;
+      state.sentenceStep = 0;
+      state.sentenceBuild = [];
+      state.earned.clear();
+      state.attempts = {};
+      els.feedback.className = "feedback";
+      els.feedback.textContent = "Garden reset. Tap play for a fresh sound clue.";
+      render();
+    });
+
+    preloadMandarinAudio();
+    render();
+  </script>
+</body>
+</html>
