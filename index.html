@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -487,6 +487,14 @@
       color: var(--ink);
     }
 
+    .audio-player {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
     @media (max-width: 980px) {
       main { grid-template-columns: 1fr; }
       .garden {
@@ -602,6 +610,8 @@
       </aside>
     </main>
   </div>
+
+  <audio id="mandarinAudio" class="audio-player" preload="auto" playsinline></audio>
 
   <script>
     const icon = {
@@ -738,7 +748,8 @@
       inventory: document.querySelector("#inventory"),
       wordList: document.querySelector("#wordList"),
       missionTitle: document.querySelector("#missionTitle"),
-      missionText: document.querySelector("#missionText")
+      missionText: document.querySelector("#missionText"),
+      mandarinAudio: document.querySelector("#mandarinAudio")
     };
 
     let audioContext = null;
@@ -927,17 +938,12 @@
     }
 
     function playMandarinClip(name, fallbackText, effect) {
-      ensureAudio();
       if (clueTimerId) {
         window.clearTimeout(clueTimerId);
         clueTimerId = null;
       }
-      if (currentMandarinAudio) {
-        currentMandarinAudio.pause();
-        currentMandarinAudio.currentTime = 0;
-      }
 
-      const clip = getAudioClip(name);
+      const clip = els.mandarinAudio;
       let cluePlayed = false;
       const playClue = () => {
         if (effect && !cluePlayed) {
@@ -947,11 +953,22 @@
       };
 
       currentMandarinAudio = clip;
-      clip.currentTime = 0;
+      clip.onloadedmetadata = null;
+      clip.onended = null;
+      clip.onerror = null;
+      clip.pause();
+      clip.src = clipPath(name);
+      clip.load();
+      try {
+        clip.currentTime = 0;
+      } catch (error) {
+        // Some mobile browsers only allow currentTime after metadata is ready.
+      }
+
       const scheduleClueBackup = () => {
         if (clueTimerId) window.clearTimeout(clueTimerId);
         const duration = Number.isFinite(clip.duration) && clip.duration > 0 ? clip.duration : 1.4;
-        clueTimerId = window.setTimeout(playClue, Math.ceil(duration * 1000) + 160);
+        clueTimerId = window.setTimeout(playClue, Math.ceil(duration * 1000) + 260);
       };
       clip.onloadedmetadata = scheduleClueBackup;
       clip.onended = () => {
@@ -976,9 +993,8 @@
       };
 
       const started = clip.play();
-      scheduleClueBackup();
       if (started && typeof started.catch === "function") {
-        started.catch(() => {
+        started.then(scheduleClueBackup).catch(() => {
           if (clueTimerId) {
             window.clearTimeout(clueTimerId);
             clueTimerId = null;
@@ -991,6 +1007,27 @@
             els.feedback.textContent = "Tap again to start the Mandarin audio.";
           }
         });
+      } else {
+        scheduleClueBackup();
+      }
+    }
+
+    function warmUpMandarinAudio() {
+      const clip = els.mandarinAudio;
+      if (!clip || clip.dataset.ready === "true") return;
+      clip.src = clipPath("cat");
+      clip.load();
+      const started = clip.play();
+      if (started && typeof started.then === "function") {
+        started.then(() => {
+          clip.pause();
+          try {
+            clip.currentTime = 0;
+          } catch (error) {
+            // Metadata may not be available yet on older iOS versions.
+          }
+          clip.dataset.ready = "true";
+        }).catch(() => {});
       }
     }
 
@@ -1214,8 +1251,12 @@
       renderInventory();
     }
 
-    document.querySelector("#speak").addEventListener("click", () => playLessonAudio());
-    document.querySelector("#repeat").addEventListener("click", () => playLessonAudio());
+    document.querySelector("#speak").addEventListener("click", () => {
+      playLessonAudio();
+    });
+    document.querySelector("#repeat").addEventListener("click", () => {
+      playLessonAudio();
+    });
     document.querySelector("#reset").addEventListener("click", () => {
       state.mode = "picture";
       state.index = 0;
